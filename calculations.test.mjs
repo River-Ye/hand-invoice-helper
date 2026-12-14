@@ -2,8 +2,8 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { MAX_AMOUNT, LABOR_YEAR, calculateLabor, reverseLabor, calculateAllowanceRow, allowanceUnitPrice, allowanceInvoiceType } from "./calculations.mjs";
 
-test("labor uses 115-year constants and strictly accepts whole-dollar amounts", () => {
-  assert.equal(LABOR_YEAR, 2026);
+test("labor defaults to the latest verified year and strictly accepts whole-dollar amounts", () => {
+  assert.equal(LABOR_YEAR, 2027);
   assert.equal(MAX_AMOUNT, 999_999_999);
   assert.deepEqual(calculateLabor({ gross: " 0000 " }), { gross: 0, tax: 0, nhi: 0, net: 0 });
   assert.equal(calculateLabor({ gross: MAX_AMOUNT }).gross, MAX_AMOUNT);
@@ -29,7 +29,7 @@ test("salary and nonresident withholding boundaries are exact", () => {
     ["50", "nonresident", 44_250, 2_655], ["50", "nonresident", 44_251, 7_965],
   ];
   for (const [category, residency, gross, tax] of scenarios) {
-    assert.equal(calculateLabor({ gross, category, residency, singlePayment: true }).tax, tax);
+    assert.equal(calculateLabor({ gross, category, residency, singlePayment: true, year: 2026 }).tax, tax);
   }
   for (const residency of ["resident", "nonresident"]) {
     assert.deepEqual(calculateLabor({ gross: 100_000, category: "92", residency }), { gross: 100_000, tax: 0, nhi: 0, net: 100_000 });
@@ -48,8 +48,8 @@ test("NHI thresholds, rounding and the single-payment cap use integer arithmetic
   for (const [gross, nhi] of [[19_999, 0], [20_000, 422], [20_024, 423], [10_000_000, 211_000], [10_000_001, 211_000], [MAX_AMOUNT, 211_000]]) {
     assert.equal(calculateLabor({ gross }).nhi, nhi);
   }
-  assert.equal(calculateLabor({ gross: 29_499, category: "50" }).nhi, 0);
-  assert.equal(calculateLabor({ gross: 29_500, category: "50" }).nhi, 622);
+  assert.equal(calculateLabor({ gross: 29_499, category: "50", year: 2026 }).nhi, 0);
+  assert.equal(calculateLabor({ gross: 29_500, category: "50", year: 2026 }).nhi, 622);
   assert.equal(calculateLabor({ gross: 20_000, residency: "nonresident", nhiStatus: "general" }).nhi, 422);
 });
 
@@ -63,12 +63,12 @@ test("NHI exemptions are explicit and restricted to eligible categories", () => 
     for (const nhiStatus of ["union", "professional"]) {
       assert.equal(calculateLabor({ gross: 100_000, category, nhiStatus }).nhi, 0);
     }
-    assert.equal(calculateLabor({ gross: 29_499, category, nhiStatus: "vulnerable" }).nhi, 0);
-    assert.equal(calculateLabor({ gross: 29_500, category, nhiStatus: "vulnerable" }).nhi, 622);
+    assert.equal(calculateLabor({ gross: 29_499, category, nhiStatus: "vulnerable", year: 2026 }).nhi, 0);
+    assert.equal(calculateLabor({ gross: 29_500, category, nhiStatus: "vulnerable", year: 2026 }).nhi, 622);
     assert.throws(() => calculateLabor({ gross: 100_000, category, nhiStatus: "category2" }), /健保/);
   }
   assert.equal(calculateLabor({ gross: 100_000, category: "50", nhiStatus: "category2" }).nhi, 0);
-  assert.equal(calculateLabor({ gross: 29_500, category: "50", nhiStatus: "vulnerable" }).nhi, 622);
+  assert.equal(calculateLabor({ gross: 29_500, category: "50", nhiStatus: "vulnerable", year: 2026 }).nhi, 622);
   for (const category of ["50", "92"]) {
     for (const nhiStatus of ["union", "professional"]) {
       assert.throws(() => calculateLabor({ gross: 100_000, category, nhiStatus }), /健保/);
