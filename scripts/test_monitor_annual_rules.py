@@ -20,6 +20,18 @@ class AnnualRulesTests(unittest.TestCase):
         with self.assertRaises(monitor.MonitorError):
             monitor.article_text("<main>網站維護中</main>", source)
 
+    def test_minimum_wage_source_extracts_replacement_article(self):
+        source = next(item for item in monitor.SOURCES if item["id"] == "minimum-wage")
+        self.assertEqual(source["url"], "https://www.mol.gov.tw/1607/28162/28166/28180/99861/28184/29016/")
+        monitor.validate_url(source["url"])
+        html = ('<main><section class="cp"><p>自115年1月1日起實施，每月最低工資29,500元。</p>'
+                '<p>自116年1月1日起實施，每月最低工資30,900元，每小時205元。</p>'
+                '</section></main>')
+        result = monitor.article_text(html, source)
+        self.assertIn("自116年1月1日起實施，每月最低工資30,900元", result)
+        with self.assertRaisesRegex(monitor.MonitorError, "article-missing"):
+            monitor.article_text('<main>網站維護中，每月最低工資30,900元</main>', source)
+
     def test_current_catalog_discovers_new_csv_and_checks_filename_and_data(self):
         url = "https://www.ntbt.gov.tw/download/new-year"
         data = [{"file_format": 1, "url": 2}, "CSV", url]

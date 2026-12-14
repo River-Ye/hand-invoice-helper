@@ -33,7 +33,7 @@ SOURCES = [
     {"id": "salary", "title": "政府資料開放平臺：薪資所得扣繳稅額表及最新 CSV",
      "url": "https://data.gov.tw/dataset/25627"},
     {"id": "minimum-wage", "title": "勞動部：歷年最低工資調整",
-     "url": "https://www.mol.gov.tw/1607/28162/28166/28180/70460/76761/76833/post",
+     "url": "https://www.mol.gov.tw/1607/28162/28166/28180/99861/28184/29016/",
      "selector": "cp", "requires": ["每月最低工資", "實施"]},
     {"id": "nhi-rate", "title": "健保署：補充保費共同費率及個人單次上限",
      "url": "https://cloudicweb.nhi.gov.tw/esrv/trialbill/countinsurance.aspx",
